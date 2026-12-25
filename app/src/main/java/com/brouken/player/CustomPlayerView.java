@@ -1,4 +1,4 @@
-package com.brouken.player;
+ package com.brouken.player;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -100,7 +100,39 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
         }
     }
 
+    private boolean ovalPill;
+
+    // Icon-only pill (lock/unlock): no icon-to-text gap, so the icon sits in the center
+    private void setCompactPill(boolean compact) {
+        final android.content.res.Resources res = getResources();
+        final float density = res.getDisplayMetrics().density;
+        // 52dp circle: 14dp + 24dp icon + 14dp
+        final int horizontal = compact ? Math.round(14 * density)
+                : res.getDimensionPixelSize(R.dimen.exo_error_message_text_padding_horizontal);
+        final int vertical = compact ? 0
+                : res.getDimensionPixelSize(R.dimen.exo_error_message_text_padding_vertical);
+        final android.view.ViewGroup.LayoutParams params = exoErrorMessage.getLayoutParams();
+        params.width = compact ? Math.round(52 * density) : android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+        params.height = compact ? Math.round(52 * density) : android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+        exoErrorMessage.setLayoutParams(params);
+        exoErrorMessage.setCompoundDrawablePadding(compact ? 0 : Math.round(8 * density));
+        if (compact != ovalPill) {
+            ovalPill = compact;
+            if (compact) {
+                final android.graphics.drawable.GradientDrawable oval = new android.graphics.drawable.GradientDrawable();
+                oval.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                oval.setColor(Color.BLACK); // real color comes from the tint in setHighlight
+                exoErrorMessage.setBackground(oval);
+            } else {
+                exoErrorMessage.setBackgroundResource(R.drawable.exo_rounded_rectangle);
+            }
+            setHighlight(false);
+        }
+        exoErrorMessage.setPadding(horizontal, vertical, horizontal, vertical);
+    }
+
     public void clearIcon() {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         setHighlight(false);
     }
@@ -386,6 +418,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     }
 
     public void setIconVolume(boolean volumeActive) {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(volumeActive ? R.drawable.ic_volume_up_24dp : R.drawable.ic_volume_off_24dp, 0, 0, 0);
     }
 
@@ -414,14 +447,17 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     }
 
     public void setIconBrightness() {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_medium_24, 0, 0, 0);
     }
 
     public void setIconBrightnessAuto() {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_auto_24dp, 0, 0, 0);
     }
 
     public void setIconLock(boolean locked) {
+        setCompactPill(true);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(locked ? R.drawable.ic_lock_24dp : R.drawable.ic_lock_open_24dp, 0, 0, 0);
     }
 
