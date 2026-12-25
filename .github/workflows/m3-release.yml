@@ -54,7 +54,27 @@ jobs:
 
       - name: Build release APK (debug-signed)
         run: |
+          cat <<'EOF' > /tmp/maven-mirror.gradle
+          def mirrorUrl = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+          def replaceMavenCentral = { repos ->
+              repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+                  def u = repo.url.toString()
+                  if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org")) {
+                      repo.setUrl(mirrorUrl)
+                  }
+              }
+          }
+          allprojects {
+              buildscript { replaceMavenCentral(repositories) }
+              replaceMavenCentral(repositories)
+          }
+          settingsEvaluated { settings ->
+              replaceMavenCentral(settings.pluginManagement.repositories)
+              replaceMavenCentral(settings.dependencyResolutionManagement.repositories)
+          }
+          EOF
           ./gradlew assembleLatestUniversalRelease --no-daemon \
+            --init-script /tmp/maven-mirror.gradle \
             -Pandroid.injected.signing.store.file="$HOME/.android/debug.keystore" \
             -Pandroid.injected.signing.store.password=android \
             -Pandroid.injected.signing.key.alias=androiddebugkey \
