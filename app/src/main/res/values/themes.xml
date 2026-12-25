@@ -1,23 +1,46 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="BaseTheme.Player" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:statusBarColor">@color/ui_controls_background</item>
-        <item name="android:navigationBarColor">@color/ui_controls_background</item>
+    <style name="BaseTheme.Player" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/m3_blue_dark_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_dark_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_dark_on_secondary_container</item>
+        <item name="colorSurface">@color/m3_blue_dark_surface</item>
+        <item name="colorSurfaceContainer">@color/m3_blue_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_blue_dark_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_blue_dark_surface_container_highest</item>
+        <item name="colorOnSurface">@color/m3_blue_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/m3_blue_dark_on_surface_variant</item>
+        <item name="colorOutlineVariant">@color/m3_blue_dark_outline_variant</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/black</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:ignore="NewApi">shortEdges</item>
         <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+        <item name="snackbarStyle">@style/Widget.Player.Snackbar</item>
     </style>
 
-    <style name="Theme.Player" parent="BaseTheme.Player">
+    <style name="Theme.Player" parent="BaseTheme.Player" />
+
+    <style name="Theme.Player.Settings" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/m3_blue_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_on_secondary_container</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 
-    <style name="ExoStyledControls.Button.Center.Secondary" parent="ExoStyledControls.Button.Center">
-        <item name="android:layout_width">60dp</item>
-        <item name="android:layout_height">60dp</item>
-        <item name="android:visibility">gone</item>
-    </style>
-
-    <style name="Transparent" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.Player.Transparent" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/m3_blue_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_on_secondary_container</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
@@ -26,7 +49,66 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
-    <style name="MediaStoreChooserDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+    <style name="Widget.Player.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Medium</item>
+    </style>
+
+    <style name="ExoStyledControls.Button.Bottom" parent="">
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginLeft">2dp</item>
+        <item name="android:layout_marginRight">2dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">@drawable/m3_control_button_bg</item>
+        <item name="android:tint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="ExoStyledControls.Button.Center.PlayPause" parent="ExoStyledControls.Button.Center">
+        <item name="android:layout_width">80dp</item>
+        <item name="android:layout_height">80dp</item>
+        <item name="android:padding">20dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">@drawable/m3_play_button_bg</item>
+        <item name="android:tint">?attr/colorOnPrimaryContainer</item>
+        <item name="android:src">@drawable/exo_styled_controls_play</item>
+        <item name="android:contentDescription">@string/exo_controls_play_description</item>
+    </style>
+
+    <style name="ExoStyledControls.Button.Center.Secondary" parent="ExoStyledControls.Button.Center">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:layout_marginLeft">16dp</item>
+        <item name="android:layout_marginRight">16dp</item>
+        <item name="android:background">@drawable/m3_secondary_button_bg</item>
+        <item name="android:tint">?attr/colorOnSecondaryContainer</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="ExoStyledControls.TimeText.Position" parent="ExoStyledControls.TimeText">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:text">@string/exo_controls_time_placeholder</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <style name="ExoStyledControls.TimeText.Separator" parent="ExoStyledControls.TimeText">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:text">/</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <style name="ExoStyledControls.TimeText.Duration" parent="ExoStyledControls.TimeText">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:text">@string/exo_controls_time_placeholder</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <style name="Transparent" parent="Theme.Player.Transparent" />
+
+    <style name="MediaStoreChooserDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:singleLine">true</item> <!-- When focused, line scrolls -->

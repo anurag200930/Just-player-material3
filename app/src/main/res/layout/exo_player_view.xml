@@ -25,6 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:indeterminate="true"
+            android:indeterminateTint="?attr/colorPrimary"
             android:layout_gravity="center"/>
 
         <TextView android:id="@id/exo_error_message"
@@ -33,8 +34,11 @@
             android:layout_gravity="center"
             android:layout_marginBottom="@dimen/exo_error_message_margin_bottom"
             android:gravity="center"
-            android:textColor="@color/exo_white"
+            android:textColor="?attr/colorOnSurface"
+            android:drawableTint="?attr/colorOnSurface"
+            android:drawablePadding="8dp"
             android:textSize="@dimen/exo_error_message_text_size"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
             android:lineSpacingMultiplier="1.1"
             android:background="@drawable/exo_rounded_rectangle"
             android:paddingLeft="@dimen/exo_error_message_text_padding_horizontal"
@@ -61,7 +65,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="invisible"
-        app:yt_backgroundCircleColor="@color/ui_controls_background"
+        app:yt_backgroundCircleColor="?attr/colorPrimaryContainer"
+        app:yt_tapCircleColor="?attr/colorPrimary"
         app:yt_playerView="@id/video_view" />
 
     <View android:id="@id/exo_controller_placeholder"

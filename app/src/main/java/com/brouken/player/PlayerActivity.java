@@ -7,7 +7,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.app.AppOpsManager;
 import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
@@ -99,7 +99,12 @@ import com.brouken.player.dtpv.DoubleTapPlayerView;
 import com.brouken.player.dtpv.youtube.YouTubeOverlay;
 import com.getkeepsafe.taptargetview.TapTarget;
 import com.getkeepsafe.taptargetview.TapTargetView;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+
+import androidx.core.graphics.ColorUtils;
+import android.graphics.drawable.Drawable;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -441,12 +446,23 @@ public class PlayerActivity extends Activity {
             resetHideCallbacks();
         });
 
-        final int titleViewPaddingHorizontal = Utils.dpToPx(14);
+        final int titleViewPaddingHorizontal = Utils.dpToPx(16);
         final int titleViewPaddingVertical = getResources().getDimensionPixelOffset(R.dimen.exo_styled_bottom_bar_time_padding);
+        final int colorSurfaceContainer = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainer, 0xFF1E2025);
+        final int colorSurfaceBar = ColorUtils.setAlphaComponent(colorSurfaceContainer, 224);
+        final int colorOnSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        final int colorPrimary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFFA8C7FA);
+        final int colorPrimaryContainer = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimaryContainer, 0xFF0842A0);
+        final int colorOnPrimary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary, 0xFF062E6F);
+        final int colorSurfaceContainerHighest = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF33363E);
+
         FrameLayout centerView = playerView.findViewById(R.id.exo_controls_background);
         titleView = new TextView(this);
-        titleView.setBackgroundResource(R.color.ui_controls_background);
-        titleView.setTextColor(Color.WHITE);
+        titleView.setBackgroundResource(R.drawable.m3_top_bar_bg);
+        final Drawable titleBg = titleView.getBackground().mutate();
+        titleBg.setTint(colorSurfaceBar);
+        titleView.setTextColor(colorOnSurface);
+        titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         titleView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         titleView.setPadding(titleViewPaddingHorizontal, titleViewPaddingVertical, titleViewPaddingHorizontal, titleViewPaddingVertical);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -455,6 +471,23 @@ public class PlayerActivity extends Activity {
         titleView.setEllipsize(TextUtils.TruncateAt.END);
         titleView.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         centerView.addView(titleView);
+
+        final View exoBottomBarBgView = playerView.findViewById(R.id.exo_bottom_bar);
+        if (exoBottomBarBgView != null && exoBottomBarBgView.getBackground() != null) {
+            exoBottomBarBgView.getBackground().mutate().setTint(colorSurfaceBar);
+        }
+        final View exoTopBarView = playerView.findViewById(R.id.exo_top);
+        if (exoTopBarView != null) {
+            exoTopBarView.setBackgroundColor(colorSurfaceBar);
+        }
+        final View exoLeftBarView = playerView.findViewById(R.id.exo_left);
+        if (exoLeftBarView != null) {
+            exoLeftBarView.setBackgroundColor(colorSurfaceBar);
+        }
+        final View exoRightBarView = playerView.findViewById(R.id.exo_right);
+        if (exoRightBarView != null) {
+            exoRightBarView.setBackgroundColor(colorSurfaceBar);
+        }
 
         titleView.setOnLongClickListener(view -> {
             // Prevent FileUriExposedException
@@ -551,8 +584,12 @@ public class PlayerActivity extends Activity {
             }
             return windowInsets;
         });
+        timeBar.setPlayedColor(colorPrimary);
+        timeBar.setScrubberColor(colorPrimary);
+        timeBar.setBufferedColor(ColorUtils.setAlphaComponent(colorPrimaryContainer, 210));
+        timeBar.setUnplayedColor(ColorUtils.setAlphaComponent(colorSurfaceContainerHighest, 190));
         timeBar.setAdMarkerColor(Color.argb(0x00, 0xFF, 0xFF, 0xFF));
-        timeBar.setPlayedAdMarkerColor(Color.argb(0x98, 0xFF, 0xFF, 0xFF));
+        timeBar.setPlayedAdMarkerColor(ColorUtils.setAlphaComponent(colorOnSurface, 0x98));
 
         try {
             CustomDefaultTrackNameProvider customDefaultTrackNameProvider = new CustomDefaultTrackNameProvider(getResources());
@@ -616,6 +653,17 @@ public class PlayerActivity extends Activity {
         final HorizontalScrollView horizontalScrollView = (HorizontalScrollView) getLayoutInflater().inflate(R.layout.controls, null);
         final LinearLayout controls = horizontalScrollView.findViewById(R.id.controls);
 
+        final android.content.res.ColorStateList iconTint = android.content.res.ColorStateList.valueOf(colorOnSurface);
+        buttonOpen.setImageTintList(iconTint);
+        exoSubtitle.setImageTintList(iconTint);
+        buttonAspectRatio.setImageTintList(iconTint);
+        if (buttonPiP != null) {
+            buttonPiP.setImageTintList(iconTint);
+        }
+        exoRepeat.setImageTintList(iconTint);
+        buttonRotation.setImageTintList(iconTint);
+        exoSettings.setImageTintList(iconTint);
+
         controls.addView(buttonOpen);
         controls.addView(exoSubtitle);
         controls.addView(buttonAspectRatio);
@@ -662,11 +710,12 @@ public class PlayerActivity extends Activity {
                     if (mPrefs.firstRun) {
                         TapTargetView.showFor(PlayerActivity.this,
                                 TapTarget.forView(buttonOpen, getString(R.string.onboarding_open_title), getString(R.string.onboarding_open_description))
-                                        .outerCircleColor(R.color.green)
-                                        .targetCircleColor(R.color.white)
+                                        .outerCircleColorInt(colorPrimary)
+                                        .targetCircleColorInt(colorOnPrimary)
                                         .titleTextSize(22)
-                                        .titleTextColor(R.color.white)
+                                        .titleTextColorInt(colorOnPrimary)
                                         .descriptionTextSize(14)
+                                        .descriptionTextColorInt(colorOnPrimary)
                                         .cancelable(true),
                                 new TapTargetView.Listener() {
                                     @Override
@@ -688,6 +737,8 @@ public class PlayerActivity extends Activity {
         });
 
         youTubeOverlay = findViewById(R.id.youtube_overlay);
+        youTubeOverlay.circleBackgroundColorInt(ColorUtils.setAlphaComponent(colorPrimaryContainer, 200));
+        youTubeOverlay.tapCircleColorInt(ColorUtils.setAlphaComponent(colorPrimary, 96));
         youTubeOverlay.performListener(new YouTubeOverlay.PerformListener() {
             @Override
             public void onAnimationStart() {
@@ -1919,7 +1970,7 @@ public class PlayerActivity extends Activity {
         snackbar = Snackbar.make(coordinatorLayout, textPrimary, Snackbar.LENGTH_LONG);
         if (textSecondary != null) {
             snackbar.setAction(R.string.error_details, v -> {
-                final AlertDialog.Builder builder = new AlertDialog.Builder(PlayerActivity.this);
+                final AlertDialog.Builder builder = new MaterialAlertDialogBuilder(PlayerActivity.this);
                 builder.setMessage(textSecondary);
                 builder.setPositiveButton(android.R.string.ok, (dialogInterface, i) -> dialogInterface.dismiss());
                 final AlertDialog dialog = builder.create();
@@ -2062,7 +2113,7 @@ public class PlayerActivity extends Activity {
     }
 
     void askForScope(boolean loadSubtitlesOnCancel, boolean skipToNextOnCancel) {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(PlayerActivity.this);
+        final AlertDialog.Builder builder = new MaterialAlertDialogBuilder(PlayerActivity.this);
         builder.setMessage(String.format(getString(R.string.request_scope), getString(R.string.app_name)));
         builder.setPositiveButton(android.R.string.ok, (dialogInterface, i) -> requestDirectoryAccess()
         );
@@ -2164,7 +2215,7 @@ public class PlayerActivity extends Activity {
     }
 
     void askDeleteMedia() {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(PlayerActivity.this);
+        final AlertDialog.Builder builder = new MaterialAlertDialogBuilder(PlayerActivity.this);
         builder.setMessage(getString(R.string.delete_query));
         builder.setPositiveButton(R.string.delete_confirmation, (dialogInterface, i) -> {
             releasePlayer();

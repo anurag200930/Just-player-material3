@@ -14,16 +14,16 @@
       android:layout_height="@dimen/exo_styled_bottom_bar_height"
       android:layout_marginTop="@dimen/exo_styled_bottom_bar_margin_top"
       android:layout_gravity="bottom"
-      android:background="@color/exo_bottom_bar_background"
+      android:background="@drawable/m3_bottom_bar_bg"
       android:layoutDirection="ltr">
 
     <LinearLayout android:id="@+id/exo_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingStart="@dimen/exo_styled_bottom_bar_time_padding"
-        android:paddingEnd="@dimen/exo_styled_bottom_bar_time_padding"
-        android:paddingLeft="@dimen/exo_styled_bottom_bar_time_padding"
-        android:paddingRight="@dimen/exo_styled_bottom_bar_time_padding"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="8dp"
         android:layout_gravity="center_vertical|start"
         android:layoutDirection="ltr">
 
@@ -41,6 +41,8 @@
     <LinearLayout android:id="@+id/exo_basic_controls"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:paddingEnd="6dp"
+        android:paddingRight="6dp"
         android:layout_gravity="center_vertical|end"
         android:layoutDirection="ltr">
 
@@ -97,6 +99,10 @@
       app:touch_target_height="@dimen/exo_styled_progress_touch_target_height"
       app:scrubber_enabled_size="@dimen/exo_styled_progress_enabled_thumb_size"
       app:scrubber_dragged_size="@dimen/exo_styled_progress_dragged_thumb_size"
+      app:played_color="?attr/colorPrimary"
+      app:scrubber_color="?attr/colorPrimary"
+      app:buffered_color="?attr/colorPrimaryContainer"
+      app:unplayed_color="?attr/colorSurfaceContainerHighest"
       app:ad_marker_width="@dimen/marker_width"/>
 
   <LinearLayout android:id="@+id/exo_minimal_controls"
@@ -136,8 +142,9 @@
 
     <ProgressBar android:id="@+id/loading"
         style="?android:attr/progressBarStyle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:indeterminateTint="?attr/colorPrimary"
         android:visibility="gone"/>
 
     <include layout="@layout/exo_player_control_ffwd_button" />
@@ -154,19 +161,19 @@
   <View android:id="@+id/exo_top"
       android:layout_width="match_parent"
       android:layout_height="0dp"
-      android:background="@color/exo_black_opacity_70"
+      android:background="?attr/colorSurfaceContainer"
       android:layout_gravity="top" />
 
   <View android:id="@+id/exo_left"
-    android:layout_width="0dp"
-    android:layout_height="match_parent"
-    android:background="@color/exo_black_opacity_70"
-    android:layout_gravity="left" />
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:background="?attr/colorSurfaceContainer"
+      android:layout_gravity="left" />
 
   <View android:id="@+id/exo_right"
       android:layout_width="0dp"
       android:layout_height="match_parent"
-      android:background="@color/exo_black_opacity_70"
+      android:background="?attr/colorSurfaceContainer"
       android:layout_gravity="right" />
 
 </merge>

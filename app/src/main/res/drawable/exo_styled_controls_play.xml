@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:tools="http://schemas.android.com/tools"
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
     tools:keep="@drawable/exo_styled_controls_play">
-    <item android:drawable="@drawable/controls_gradient"/>
-    <item
-        android:drawable="@drawable/exo_ic_play_circle_filled"
-        android:top="3dp"
-        android:left="3dp"
-        android:right="3dp"
-        android:bottom="3dp">
-    </item>
-</layer-list>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10.038,4.732L19.626,10.268A2.000,2.000 0 0,1 19.626,13.732L10.038,19.268A2.000,2.000 0 0,1 7.038,17.536L7.038,6.464A2.000,2.000 0 0,1 10.038,4.732Z" />
+</vector>

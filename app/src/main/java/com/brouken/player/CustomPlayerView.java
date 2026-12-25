@@ -85,6 +85,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
         exoErrorMessage = findViewById(R.id.exo_error_message);
         exoProgress = findViewById(R.id.exo_progress);
+        setHighlight(false);
 
         mScaleDetector = new ScaleGestureDetector(context, this);
 
@@ -389,10 +390,27 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     }
 
     public void setHighlight(boolean active) {
-        if (active)
-            exoErrorMessage.getBackground().setTint(Color.RED);
-        else
-            exoErrorMessage.getBackground().setTintList(null);
+        final int bgColor;
+        final int fgColor;
+        if (active) {
+            bgColor = com.google.android.material.color.MaterialColors.getColor(
+                    this, androidx.appcompat.R.attr.colorError, Color.RED);
+            fgColor = com.google.android.material.color.MaterialColors.getColor(
+                    this, com.google.android.material.R.attr.colorOnError, Color.WHITE);
+        } else {
+            final int surfaceHigh = com.google.android.material.color.MaterialColors.getColor(
+                    this, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF282B31);
+            bgColor = androidx.core.graphics.ColorUtils.setAlphaComponent(surfaceHigh, 232);
+            fgColor = com.google.android.material.color.MaterialColors.getColor(
+                    this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        }
+        if (exoErrorMessage.getBackground() != null) {
+            exoErrorMessage.getBackground().mutate().setTint(bgColor);
+        }
+        exoErrorMessage.setTextColor(fgColor);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            exoErrorMessage.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(fgColor));
+        }
     }
 
     public void setIconBrightness() {
