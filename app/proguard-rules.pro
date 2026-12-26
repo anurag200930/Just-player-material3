@@ -27,7 +27,20 @@
 # Media3 UI internals accessed via reflection
 # CustomDefaultTimeBar
 -keepclassmembers class androidx.media3.ui.DefaultTimeBar {
+    private android.graphics.Rect progressBar;
+    private android.graphics.Rect bufferedBar;
     private android.graphics.Rect scrubberBar;
+    private android.graphics.Paint playedPaint;
+    private android.graphics.Paint bufferedPaint;
+    private android.graphics.Paint unplayedPaint;
+    private android.graphics.Paint scrubberPaint;
+    private android.graphics.Paint adMarkerPaint;
+    private android.graphics.Paint playedAdMarkerPaint;
+    private float scrubberScale;
+    private boolean scrubbing;
+    private long duration;
+    private long[] adGroupTimesMs;
+    private boolean[] playedAdGroups;
     private void startScrubbing(long);
 }
 # PlayerActivity

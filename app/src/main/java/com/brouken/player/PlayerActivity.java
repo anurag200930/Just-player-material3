@@ -575,7 +575,10 @@ public class PlayerActivity extends Activity {
                 Utils.setViewParams(findViewById(R.id.exo_bottom_bar), paddingLeft, 0, paddingRight, bottomBarPaddingBottom,
                         marginLeft, 0, marginRight, 0);
 
-                Utils.setViewParams(findViewById(R.id.exo_progress), windowInsets.getSystemWindowInsetLeft(), 0, windowInsets.getSystemWindowInsetRight(), 0,
+                int progressPaddingHorizontal = getResources().getDimensionPixelSize(R.dimen.exo_styled_progress_padding_horizontal);
+                Utils.setViewParams(findViewById(R.id.exo_progress),
+                        windowInsets.getSystemWindowInsetLeft() + progressPaddingHorizontal, 0,
+                        windowInsets.getSystemWindowInsetRight() + progressPaddingHorizontal, 0,
                         0, 0, 0, getResources().getDimensionPixelSize(R.dimen.exo_styled_progress_margin_bottom) + progressBarMarginBottom);
 
                 Utils.setViewMargins(findViewById(R.id.exo_error_message), 0, windowInsets.getSystemWindowInsetTop() / 2, 0, getResources().getDimensionPixelSize(R.dimen.exo_error_message_margin_bottom) + windowInsets.getSystemWindowInsetBottom() / 2);
@@ -586,8 +589,8 @@ public class PlayerActivity extends Activity {
         });
         timeBar.setPlayedColor(colorPrimary);
         timeBar.setScrubberColor(colorPrimary);
-        timeBar.setBufferedColor(ColorUtils.setAlphaComponent(colorPrimaryContainer, 210));
-        timeBar.setUnplayedColor(ColorUtils.setAlphaComponent(colorSurfaceContainerHighest, 190));
+        timeBar.setBufferedColor(ColorUtils.setAlphaComponent(colorPrimary, 110));
+        timeBar.setUnplayedColor(ColorUtils.setAlphaComponent(colorPrimary, 55));
         timeBar.setAdMarkerColor(Color.argb(0x00, 0xFF, 0xFF, 0xFF));
         timeBar.setPlayedAdMarkerColor(ColorUtils.setAlphaComponent(colorOnSurface, 0x98));
 
@@ -1326,11 +1329,12 @@ public class PlayerActivity extends Activity {
         locked = false;
 
         if (haveMedia) {
+            final int timeBarPrimary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFFA8C7FA);
             if (isNetworkUri) {
-                timeBar.setBufferedColor(DefaultTimeBar.DEFAULT_BUFFERED_COLOR);
+                timeBar.setBufferedColor(ColorUtils.setAlphaComponent(timeBarPrimary, 110));
             } else {
                 // https://github.com/google/ExoPlayer/issues/5765
-                timeBar.setBufferedColor(0x33FFFFFF);
+                timeBar.setBufferedColor(ColorUtils.setAlphaComponent(timeBarPrimary, 55));
             }
 
             playerView.setResizeMode(mPrefs.resizeMode);
@@ -1492,6 +1496,9 @@ public class PlayerActivity extends Activity {
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
             playerView.setKeepScreenOn(isPlaying);
+            if (timeBar != null) {
+                timeBar.setPlaying(isPlaying);
+            }
 
             if (Utils.isPiPSupported(PlayerActivity.this)) {
                 if (isPlaying) {
