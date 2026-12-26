@@ -448,19 +448,14 @@ public class PlayerActivity extends Activity {
 
         final int titleViewPaddingHorizontal = Utils.dpToPx(16);
         final int titleViewPaddingVertical = getResources().getDimensionPixelOffset(R.dimen.exo_styled_bottom_bar_time_padding);
-        final int colorSurfaceContainer = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainer, 0xFF1E2025);
-        final int colorSurfaceBar = ColorUtils.setAlphaComponent(colorSurfaceContainer, 224);
         final int colorOnSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
         final int colorPrimary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFFA8C7FA);
         final int colorPrimaryContainer = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimaryContainer, 0xFF0842A0);
         final int colorOnPrimary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary, 0xFF062E6F);
-        final int colorSurfaceContainerHighest = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF33363E);
 
         FrameLayout centerView = playerView.findViewById(R.id.exo_controls_background);
         titleView = new TextView(this);
-        titleView.setBackgroundResource(R.drawable.m3_top_bar_bg);
-        final Drawable titleBg = titleView.getBackground().mutate();
-        titleBg.setTint(colorSurfaceBar);
+        titleView.setBackgroundColor(Color.TRANSPARENT);
         titleView.setTextColor(colorOnSurface);
         titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         titleView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -473,20 +468,20 @@ public class PlayerActivity extends Activity {
         centerView.addView(titleView);
 
         final View exoBottomBarBgView = playerView.findViewById(R.id.exo_bottom_bar);
-        if (exoBottomBarBgView != null && exoBottomBarBgView.getBackground() != null) {
-            exoBottomBarBgView.getBackground().mutate().setTint(colorSurfaceBar);
+        if (exoBottomBarBgView != null) {
+            exoBottomBarBgView.setBackgroundColor(Color.TRANSPARENT);
         }
         final View exoTopBarView = playerView.findViewById(R.id.exo_top);
         if (exoTopBarView != null) {
-            exoTopBarView.setBackgroundColor(colorSurfaceBar);
+            exoTopBarView.setBackgroundColor(Color.TRANSPARENT);
         }
         final View exoLeftBarView = playerView.findViewById(R.id.exo_left);
         if (exoLeftBarView != null) {
-            exoLeftBarView.setBackgroundColor(colorSurfaceBar);
+            exoLeftBarView.setBackgroundColor(Color.TRANSPARENT);
         }
         final View exoRightBarView = playerView.findViewById(R.id.exo_right);
         if (exoRightBarView != null) {
-            exoRightBarView.setBackgroundColor(colorSurfaceBar);
+            exoRightBarView.setBackgroundColor(Color.TRANSPARENT);
         }
 
         titleView.setOnLongClickListener(view -> {
