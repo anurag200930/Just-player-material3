@@ -1,8 +1,10 @@
 package com.brouken.player;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
 import android.os.Build;
 import android.util.AttributeSet;
@@ -10,9 +12,11 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.core.view.GestureDetectorCompat;
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.SeekParameters;
@@ -100,7 +104,48 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
         }
     }
 
+    private boolean compactPill;
+
+    // Icon-only pill (lock/unlock, auto-brightness): circular 52dp pill with zero drawable gap.
+    private void setCompactPill(boolean compact) {
+        final Resources res = getResources();
+        final float density = res.getDisplayMetrics().density;
+        final ViewGroup.LayoutParams params = exoErrorMessage.getLayoutParams();
+        if (compact) {
+            if (!compactPill) {
+                final int size = Math.round(52 * density);
+                params.width = size;
+                params.height = size;
+                exoErrorMessage.setLayoutParams(params);
+                exoErrorMessage.setCompoundDrawablePadding(0);
+                compactPill = true;
+            }
+        } else if (compactPill) {
+            final int padH = res.getDimensionPixelSize(R.dimen.exo_error_message_text_padding_horizontal);
+            final int padV = res.getDimensionPixelSize(R.dimen.exo_error_message_text_padding_vertical);
+            params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            exoErrorMessage.setLayoutParams(params);
+            exoErrorMessage.setCompoundDrawablePadding(Math.round(8 * density));
+            exoErrorMessage.setPadding(padH, padV, padH, padV);
+            compactPill = false;
+        }
+    }
+
+    private void setIconOnly(@DrawableRes int iconRes) {
+        setCompactPill(true);
+        // Use the top slot so TextView centers the icon horizontally regardless of width/RTL.
+        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(0, iconRes, 0, 0);
+        final Drawable top = exoErrorMessage.getCompoundDrawables()[1];
+        if (top != null) {
+            final int size = Math.round(52 * getResources().getDisplayMetrics().density);
+            final int padV = Math.max(0, (size - top.getIntrinsicHeight()) / 2);
+            exoErrorMessage.setPadding(0, padV, 0, padV);
+        }
+    }
+
     public void clearIcon() {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         setHighlight(false);
     }
@@ -386,6 +431,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     }
 
     public void setIconVolume(boolean volumeActive) {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(volumeActive ? R.drawable.ic_volume_up_24dp : R.drawable.ic_volume_off_24dp, 0, 0, 0);
     }
 
@@ -414,15 +460,16 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     }
 
     public void setIconBrightness() {
+        setCompactPill(false);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_medium_24, 0, 0, 0);
     }
 
     public void setIconBrightnessAuto() {
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_auto_24dp, 0, 0, 0);
+        setIconOnly(R.drawable.ic_brightness_auto_24dp);
     }
 
     public void setIconLock(boolean locked) {
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(locked ? R.drawable.ic_lock_24dp : R.drawable.ic_lock_open_24dp, 0, 0, 0);
+        setIconOnly(locked ? R.drawable.ic_lock_24dp : R.drawable.ic_lock_open_24dp);
     }
 
     public void setScale(final float scale) {
