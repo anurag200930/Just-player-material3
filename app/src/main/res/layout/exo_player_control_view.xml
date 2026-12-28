@@ -6,7 +6,8 @@
       android:layout_width="match_parent"
       android:layout_height="match_parent"
       android:layout_gravity="center"
-      android:layoutDirection="ltr">
+      android:layoutDirection="ltr"
+      android:background="#66000000">
   </FrameLayout>
 
   <FrameLayout android:id="@+id/exo_bottom_bar"
