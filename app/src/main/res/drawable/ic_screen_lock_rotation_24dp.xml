@@ -1,9 +1,30 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
+    android:tint="#FFFFFF"
     android:viewportWidth="24"
     android:viewportHeight="24">
-  <path
-      android:pathData="M22.3,13.77l-2.57,-2.57 -1.41,1.41 2.22,2.22 -5.66,5.66L3.56,9.17l5.66,-5.66 2.1,2.1 1.41,-1.41 -2.45,-2.45c-0.59,-0.59 -1.54,-0.59 -2.12,0L1.8,8.11c-0.59,0.59 -0.59,1.54 0,2.12l12.02,12.02c0.59,0.59 1.54,0.59 2.12,0l6.36,-6.36c0.59,-0.59 0.59,-1.54 0,-2.12zM7.52,21.48C4.25,19.94 1.91,16.76 1.55,13L0.05,13C0.56,19.16 5.71,24 12,24l0.66,-0.03 -3.81,-3.82 -1.33,1.33zM15.05,10h5c0.55,0 1,-0.45 1,-1L21.05,5c0,-0.55 -0.45,-1 -1,-1v-0.5c0,-1.38 -1.12,-2.5 -2.5,-2.5s-2.5,1.12 -2.5,2.5L15.05,4c-0.55,0 -1,0.45 -1,1v4c0,0.55 0.45,1 1,1zM15.85,3.5c0,-0.94 0.76,-1.7 1.7,-1.7s1.7,0.76 1.7,1.7L19.25,4h-3.4v-0.5z"
-      android:fillColor="#FFFFFF"/>
+    <!-- Minimal rounded padlock centered inside soft circular arc -->
+    <path
+        android:pathData="M20.4,13.1A8.55,8.55 0,1 1,10.5 3.6"
+        android:strokeWidth="1.85"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Smooth rounded padlock shackle -->
+    <path
+        android:pathData="M14.2,6.4V5.15A2.15,2.15 0,0 1,18.5 5.15V6.4"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Smooth rounded padlock body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.55,6.2H19.15A1.35,1.35 0,0 1,20.5 7.55V10.15A1.35,1.35 0,0 1,19.15 11.5H13.55A1.35,1.35 0,0 1,12.2 10.15V7.55A1.35,1.35 0,0 1,13.55 6.2Z" />
+    <!-- Device hint inside arc -->
+    <path
+        android:pathData="M8.5,9.75L14.25,15.5A1.5,1.5 0,0 1,14.25 17.62L12.62,19.25A1.5,1.5 0,0 1,10.5 19.25L4.75,13.5A1.5,1.5 0,0 1,4.75 11.38L6.38,9.75A1.5,1.5 0,0 1,8.5 9.75Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>
