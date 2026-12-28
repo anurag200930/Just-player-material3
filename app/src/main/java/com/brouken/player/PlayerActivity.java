@@ -58,6 +58,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -138,7 +139,7 @@ public class PlayerActivity extends Activity {
     public static boolean controllerVisible;
     public static boolean controllerVisibleFully;
     public static Snackbar snackbar;
-    private ExoPlaybackException errorToShow;
+    private PlaybackException errorToShow;
     public static int boostLevel = 0;
     private boolean isScaling = false;
     private boolean isScaleStarting = false;
@@ -1635,17 +1636,27 @@ public class PlayerActivity extends Activity {
         @Override
         public void onPlayerError(PlaybackException error) {
             updateLoading(false);
-            if (error instanceof ExoPlaybackException) {
-                final ExoPlaybackException exoPlaybackException = (ExoPlaybackException) error;
-                if (exoPlaybackException.type == ExoPlaybackException.TYPE_SOURCE) {
-                    releasePlayer(false);
-                    return;
-                }
-                if (controllerVisible && controllerVisibleFully) {
-                    showError(exoPlaybackException);
-                } else {
-                    errorToShow = exoPlaybackException;
-                }
+            final boolean isSourceError = error instanceof ExoPlaybackException
+                    && ((ExoPlaybackException) error).type == ExoPlaybackException.TYPE_SOURCE;
+            final boolean isNetworkIoError = error.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                    && error.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
+
+            if (isSourceError) {
+                releasePlayer(false);
+            }
+
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            if (isSourceError || isNetworkIoError) {
+                playerView.setControllerShowTimeoutMs(-1);
+                playerView.showController();
+                showError(error);
+            } else if (controllerVisible && controllerVisibleFully) {
+                showError(error);
+            } else {
+                errorToShow = error;
             }
         }
     }
@@ -1945,27 +1956,86 @@ public class PlayerActivity extends Activity {
         updateButtonRotation();
     }
 
-    void showError(ExoPlaybackException error) {
-        final String errorGeneral = error.getLocalizedMessage();
-        String errorDetailed;
+    void showError(PlaybackException error) {
+        final boolean isSourceError = error instanceof ExoPlaybackException
+                && ((ExoPlaybackException) error).type == ExoPlaybackException.TYPE_SOURCE;
+        final boolean isNetworkUri = Utils.isSupportedNetworkUri(mPrefs.mediaUri);
 
-        switch (error.type) {
-            case ExoPlaybackException.TYPE_SOURCE:
-                errorDetailed = error.getSourceException().getLocalizedMessage();
-                break;
-            case ExoPlaybackException.TYPE_RENDERER:
-                errorDetailed = error.getRendererException().getLocalizedMessage();
-                break;
-            case ExoPlaybackException.TYPE_UNEXPECTED:
-                errorDetailed = error.getUnexpectedException().getLocalizedMessage();
-                break;
-            case ExoPlaybackException.TYPE_REMOTE:
-            default:
-                errorDetailed = errorGeneral;
-                break;
+        final Throwable cause;
+        if (error instanceof ExoPlaybackException) {
+            final ExoPlaybackException exoError = (ExoPlaybackException) error;
+            switch (exoError.type) {
+                case ExoPlaybackException.TYPE_SOURCE:
+                    cause = exoError.getSourceException();
+                    break;
+                case ExoPlaybackException.TYPE_RENDERER:
+                    cause = exoError.getRendererException();
+                    break;
+                case ExoPlaybackException.TYPE_UNEXPECTED:
+                    cause = exoError.getUnexpectedException();
+                    break;
+                case ExoPlaybackException.TYPE_REMOTE:
+                default:
+                    cause = exoError.getCause();
+                    break;
+            }
+        } else {
+            cause = error.getCause();
         }
 
-        showSnack(errorGeneral, errorDetailed);
+        String errorGeneral = error.getLocalizedMessage();
+        if (errorGeneral == null || errorGeneral.trim().isEmpty()) {
+            errorGeneral = getString(isNetworkUri ? R.string.error_network_stream : R.string.error_playback_generic);
+        } else if (isSourceError && isNetworkUri) {
+            errorGeneral = getString(R.string.error_network_stream);
+        }
+
+        final String rootMessage = getRootErrorMessage(cause);
+        if (rootMessage != null && !rootMessage.equals(errorGeneral)) {
+            errorGeneral = errorGeneral + ": " + rootMessage;
+        }
+
+        showSnack(errorGeneral, buildErrorDetails(error, cause));
+    }
+
+    @Nullable
+    private String getRootErrorMessage(@Nullable Throwable throwable) {
+        String lastMessage = null;
+        Throwable current = throwable;
+        int depth = 0;
+        while (current != null && depth < 10) {
+            final String msg = current.getLocalizedMessage();
+            if (msg != null && !msg.trim().isEmpty()) {
+                lastMessage = msg.trim();
+            }
+            current = current.getCause();
+            depth++;
+        }
+        return lastMessage;
+    }
+
+    @Nullable
+    private String buildErrorDetails(PlaybackException error, @Nullable Throwable cause) {
+        final StringBuilder details = new StringBuilder();
+        final String errorCodeName = error.getErrorCodeName();
+        if (errorCodeName != null && !errorCodeName.isEmpty()) {
+            details.append(errorCodeName);
+        }
+        Throwable current = cause != null ? cause : error;
+        int depth = 0;
+        while (current != null && depth < 10) {
+            final String msg = current.getLocalizedMessage();
+            if (details.length() > 0) {
+                details.append("\n");
+            }
+            details.append(current.getClass().getSimpleName());
+            if (msg != null && !msg.trim().isEmpty()) {
+                details.append(": ").append(msg.trim());
+            }
+            current = current.getCause();
+            depth++;
+        }
+        return details.length() > 0 ? details.toString() : null;
     }
 
     void showSnack(final String textPrimary, final String textSecondary) {
