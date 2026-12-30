@@ -14,14 +14,16 @@ class IndicatorSliderDrawable extends Drawable {
     private final float fraction;
     private final int activeColor;
     private final Drawable icon;
+    private final int track;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
 
-    IndicatorSliderDrawable(float density, float fraction, int activeColor, Drawable icon) {
+    IndicatorSliderDrawable(float density, float fraction, int activeColor, Drawable icon, int track) {
         this.density = density;
         this.fraction = Math.max(0f, Math.min(1f, fraction));
         this.activeColor = activeColor;
         this.icon = icon;
+        this.track = track;
     }
 
     private int dp(float value) {
@@ -35,7 +37,7 @@ class IndicatorSliderDrawable extends Drawable {
 
     @Override
     public int getIntrinsicHeight() {
-        return dp(8 + 200 + 12 + 24);
+        return track + dp(8 + 10 + 20);
     }
 
     @Override
@@ -43,28 +45,28 @@ class IndicatorSliderDrawable extends Drawable {
         final float left = getBounds().left;
         final float top = getBounds().top + dp(8);
         final float center = left + dp(20);
-        final float bottom = top + dp(200);
-        final float handle = top + dp(200) * (1f - fraction);
+        final float bottom = top + track;
+        final float handle = top + track * (1f - fraction);
 
         // Inactive track
-        if (handle - dp(8) > top) {
+        if (handle - dp(6) > top) {
             paint.setColor((activeColor & 0x00FFFFFF) | 0x4D000000);
-            rect.set(center - dp(8), top, center + dp(8), handle - dp(8));
-            canvas.drawRoundRect(rect, dp(8), dp(8), paint);
+            rect.set(center - dp(3), top, center + dp(3), handle - dp(6));
+            canvas.drawRoundRect(rect, dp(3), dp(3), paint);
         }
         // Active track
         paint.setColor(activeColor);
-        if (bottom > handle + dp(8)) {
-            rect.set(center - dp(8), handle + dp(8), center + dp(8), bottom);
-            canvas.drawRoundRect(rect, dp(8), dp(8), paint);
+        if (bottom > handle + dp(6)) {
+            rect.set(center - dp(3), handle + dp(6), center + dp(3), bottom);
+            canvas.drawRoundRect(rect, dp(3), dp(3), paint);
         }
         // Handle
-        rect.set(left, handle - dp(2), left + dp(40), handle + dp(2));
+        rect.set(center - dp(10), handle - dp(2), center + dp(10), handle + dp(2));
         canvas.drawRoundRect(rect, dp(2), dp(2), paint);
 
         if (icon != null) {
-            icon.setBounds(Math.round(center) - dp(12), Math.round(bottom) + dp(12),
-                    Math.round(center) + dp(12), Math.round(bottom) + dp(36));
+            icon.setBounds(Math.round(center) - dp(10), Math.round(bottom) + dp(10),
+                    Math.round(center) + dp(10), Math.round(bottom) + dp(30));
             icon.draw(canvas);
         }
     }
