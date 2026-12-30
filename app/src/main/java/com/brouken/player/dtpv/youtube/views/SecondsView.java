@@ -179,9 +179,7 @@ public final class SecondsView extends ConstraintLayout {
 
     public final void setSeconds(int value) {
         TextView textView = findViewById(R.id.tv_seconds);
-        textView.setText(getContext().getResources().getQuantityString(
-                R.plurals.quick_seek_x_second, value, value
-        ));
+        textView.setText((isForward ? "+" : "\u2212") + value + " s");
         seconds = value;
     }
 

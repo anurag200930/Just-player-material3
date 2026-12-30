@@ -42,18 +42,19 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
+    <View android:id="@id/exo_controller_placeholder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
     <com.brouken.player.dtpv.youtube.YouTubeOverlay
         android:id="@+id/youtube_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="invisible"
-        app:yt_backgroundCircleColor="?attr/colorPrimaryContainer"
-        app:yt_tapCircleColor="?attr/colorPrimary"
+        app:yt_backgroundCircleColor="@android:color/transparent"
+        app:yt_tapCircleColor="@android:color/transparent"
+        app:yt_textAppearance="@style/TextAppearance.Material3.TitleMedium"
         app:yt_playerView="@id/video_view" />
-
-    <View android:id="@id/exo_controller_placeholder"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
 
     <!-- Indicator pill (volume, brightness, lock, etc). Kept outside the video frame
          and above the controls so it is never cropped or dimmed. -->
