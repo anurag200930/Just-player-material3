@@ -65,15 +65,8 @@
         android:layout_marginBottom="@dimen/exo_error_message_margin_bottom"
         android:gravity="center"
         android:textColor="?attr/colorOnSurface"
-        android:drawableTint="?attr/colorOnSurface"
-        android:drawablePadding="8dp"
         android:textSize="@dimen/exo_error_message_text_size"
         android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:lineSpacingMultiplier="1.1"
-        android:background="@drawable/exo_rounded_rectangle"
-        android:paddingLeft="@dimen/exo_error_message_text_padding_horizontal"
-        android:paddingRight="@dimen/exo_error_message_text_padding_horizontal"
-        android:paddingTop="@dimen/exo_error_message_text_padding_vertical"
-        android:paddingBottom="@dimen/exo_error_message_text_padding_vertical"/>
+        android:lineSpacingMultiplier="1.1"/>
 
 </merge>

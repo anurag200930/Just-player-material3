@@ -89,7 +89,8 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
         exoErrorMessage = findViewById(R.id.exo_error_message);
         exoProgress = findViewById(R.id.exo_progress);
-        setHighlight(false);
+        exoErrorMessage.setShadowLayer(dp(4), 0, dp(1), Color.BLACK);
+        clearIcon();
 
         mScaleDetector = new ScaleGestureDetector(context, this);
 
@@ -104,49 +105,56 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
         }
     }
 
-    private boolean compactPill;
-
-    // Icon-only pill (lock/unlock, auto-brightness): circular 52dp pill with zero drawable gap.
-    private void setCompactPill(boolean compact) {
-        final Resources res = getResources();
-        final float density = res.getDisplayMetrics().density;
-        final ViewGroup.LayoutParams params = exoErrorMessage.getLayoutParams();
-        if (compact) {
-            if (!compactPill) {
-                final int size = Math.round(52 * density);
-                params.width = size;
-                params.height = size;
-                exoErrorMessage.setLayoutParams(params);
-                exoErrorMessage.setCompoundDrawablePadding(0);
-                compactPill = true;
-            }
-        } else if (compactPill) {
-            final int padH = res.getDimensionPixelSize(R.dimen.exo_error_message_text_padding_horizontal);
-            final int padV = res.getDimensionPixelSize(R.dimen.exo_error_message_text_padding_vertical);
-            params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            exoErrorMessage.setLayoutParams(params);
-            exoErrorMessage.setCompoundDrawablePadding(Math.round(8 * density));
-            exoErrorMessage.setPadding(padH, padV, padH, padV);
-            compactPill = false;
-        }
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private void setIconOnly(@DrawableRes int iconRes) {
-        setCompactPill(true);
-        // Use the top slot so TextView centers the icon horizontally regardless of width/RTL.
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(0, iconRes, 0, 0);
-        final Drawable top = exoErrorMessage.getCompoundDrawables()[1];
-        if (top != null) {
-            final int size = Math.round(52 * getResources().getDisplayMetrics().density);
-            final int padV = Math.max(0, (size - top.getIntrinsicHeight()) / 2);
-            exoErrorMessage.setPadding(0, padV, 0, padV);
+    private int themeColor(int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(this, attr, fallback);
+    }
+
+    private Drawable tintedIcon(@DrawableRes int iconRes, int color) {
+        final Drawable drawable = androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(), iconRes);
+        if (drawable == null) {
+            return null;
         }
+        final Drawable icon = drawable.mutate();
+        icon.setTint(color);
+        return icon;
+    }
+
+    // Moves the indicator without touching the margins that PlayerActivity manages.
+    private void placeIndicator(int gravity, boolean centerVertically) {
+        final android.widget.FrameLayout.LayoutParams params =
+                (android.widget.FrameLayout.LayoutParams) exoErrorMessage.getLayoutParams();
+        params.gravity = gravity;
+        exoErrorMessage.setLayoutParams(params);
+        exoErrorMessage.setTranslationY(centerVertically
+                ? (params.bottomMargin - params.topMargin) / 2f
+                : dp(96));
+    }
+
+    // Lock, orientation, zoom, seek and other messages: transparent, near the top.
+    private void showAtTop(Drawable icon) {
+        placeIndicator(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL, false);
+        exoErrorMessage.setPadding(dp(16), dp(12), dp(16), dp(12));
+        exoErrorMessage.setCompoundDrawablePadding(dp(8));
+        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null);
+    }
+
+    // Volume (right edge) and brightness (left edge): value, slider, icon.
+    private void showSlider(int side, float fraction, int color, @DrawableRes int iconRes) {
+        placeIndicator(android.view.Gravity.CENTER_VERTICAL | side, true);
+        exoErrorMessage.setPadding(dp(24), dp(12), dp(24), dp(12));
+        exoErrorMessage.setCompoundDrawablePadding(dp(4));
+        final int iconColor = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(null, null, null,
+                new IndicatorSliderDrawable(getResources().getDisplayMetrics().density,
+                        fraction, color, tintedIcon(iconRes, iconColor)));
     }
 
     public void clearIcon() {
-        setCompactPill(false);
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+        showAtTop(null);
         setHighlight(false);
     }
 
@@ -431,45 +439,38 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     }
 
     public void setIconVolume(boolean volumeActive) {
-        setCompactPill(false);
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(volumeActive ? R.drawable.ic_volume_up_24dp : R.drawable.ic_volume_off_24dp, 0, 0, 0);
+        final boolean boosted = PlayerActivity.boostLevel > 0;
+        final int max = mAudioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        final int volume = mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
+        final float fraction = boosted ? 1f : (max > 0 ? (float) volume / max : 0f);
+        final int color = boosted
+                ? themeColor(androidx.appcompat.R.attr.colorError, Color.RED)
+                : themeColor(androidx.appcompat.R.attr.colorPrimary, Color.WHITE);
+        showSlider(android.view.Gravity.RIGHT, fraction, color,
+                volumeActive ? R.drawable.ic_volume_up_24dp : R.drawable.ic_volume_off_24dp);
     }
 
     public void setHighlight(boolean active) {
-        final int bgColor;
-        final int fgColor;
-        if (active) {
-            bgColor = com.google.android.material.color.MaterialColors.getColor(
-                    this, androidx.appcompat.R.attr.colorError, Color.RED);
-            fgColor = com.google.android.material.color.MaterialColors.getColor(
-                    this, com.google.android.material.R.attr.colorOnError, Color.WHITE);
-        } else {
-            final int surfaceHigh = com.google.android.material.color.MaterialColors.getColor(
-                    this, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF282B31);
-            bgColor = androidx.core.graphics.ColorUtils.setAlphaComponent(surfaceHigh, 232);
-            fgColor = com.google.android.material.color.MaterialColors.getColor(
-                    this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
-        }
-        if (exoErrorMessage.getBackground() != null) {
-            exoErrorMessage.getBackground().mutate().setTint(bgColor);
-        }
-        exoErrorMessage.setTextColor(fgColor);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            exoErrorMessage.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(fgColor));
-        }
+        exoErrorMessage.setTextColor(active
+                ? themeColor(androidx.appcompat.R.attr.colorError, Color.RED)
+                : themeColor(com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
     }
 
     public void setIconBrightness() {
-        setCompactPill(false);
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_medium_24, 0, 0, 0);
+        showSlider(android.view.Gravity.LEFT, brightnessControl.currentBrightnessLevel / 30f,
+                themeColor(androidx.appcompat.R.attr.colorPrimary, Color.WHITE),
+                R.drawable.ic_brightness_medium_24);
     }
 
     public void setIconBrightnessAuto() {
-        setIconOnly(R.drawable.ic_brightness_auto_24dp);
+        showAtTop(tintedIcon(R.drawable.ic_brightness_auto_24dp,
+                themeColor(com.google.android.material.R.attr.colorOnSurface, Color.WHITE)));
     }
 
     public void setIconLock(boolean locked) {
-        setIconOnly(locked ? R.drawable.ic_lock_24dp : R.drawable.ic_lock_open_24dp);
+        showAtTop(tintedIcon(locked ? R.drawable.ic_lock_24dp : R.drawable.ic_lock_open_24dp,
+                themeColor(com.google.android.material.R.attr.colorOnSurface, Color.WHITE)));
+        setCustomErrorMessage(locked ? "Locked" : "Unlocked");
     }
 
     public void setScale(final float scale) {
