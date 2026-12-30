@@ -138,6 +138,8 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     private void showAtTop(Drawable icon) {
         placeIndicator(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL, false);
         exoErrorMessage.setPadding(dp(16), dp(12), dp(16), dp(12));
+        exoErrorMessage.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                getResources().getDimension(R.dimen.exo_error_message_text_size));
         exoErrorMessage.setCompoundDrawablePadding(dp(8));
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null);
     }
@@ -145,12 +147,20 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     // Volume (right edge) and brightness (left edge): value, slider, icon.
     private void showSlider(int side, float fraction, int color, @DrawableRes int iconRes) {
         placeIndicator(android.view.Gravity.CENTER_VERTICAL | side, true);
-        exoErrorMessage.setPadding(dp(24), dp(12), dp(24), dp(12));
+        // 64dp keeps the sliders clear of the screen edges and the navigation bar.
+        exoErrorMessage.setPadding(dp(64), dp(12), dp(64), dp(12));
         exoErrorMessage.setCompoundDrawablePadding(dp(4));
+        exoErrorMessage.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        // Shrink the track when the screen is short (landscape) so nothing gets cut off.
+        final android.widget.FrameLayout.LayoutParams params =
+                (android.widget.FrameLayout.LayoutParams) exoErrorMessage.getLayoutParams();
+        final int available = getHeight() - params.topMargin - params.bottomMargin;
+        final int overhead = exoErrorMessage.getLineHeight() + dp(24 + 4 + 38 + 8);
+        final int track = Math.max(dp(48), Math.min(dp(112), available - overhead));
         final int iconColor = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(null, null, null,
                 new IndicatorSliderDrawable(getResources().getDisplayMetrics().density,
-                        fraction, color, tintedIcon(iconRes, iconColor)));
+                        fraction, color, tintedIcon(iconRes, iconColor), track));
     }
 
     public void clearIcon() {
