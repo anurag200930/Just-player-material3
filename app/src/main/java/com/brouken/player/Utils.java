@@ -232,7 +232,7 @@ class Utils {
                 audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_REMOVE_SOUND_AND_VIBRATE | AudioManager.FLAG_SHOW_UI);
             } else {
                 volumeActive = volumeNew != 0;
-                playerView.setCustomErrorMessage(volumeActive ? " " + volumeNew : "");
+                playerView.setCustomErrorMessage(String.valueOf(volumeNew));
             }
         } else {
             if (canBoost && raise && PlayerActivity.boostLevel < 10)
@@ -247,7 +247,7 @@ class Utils {
                     e.printStackTrace();
                 }
             }
-            playerView.setCustomErrorMessage(" " + (volumeMax + PlayerActivity.boostLevel));
+            playerView.setCustomErrorMessage(String.valueOf(volumeMax + PlayerActivity.boostLevel));
         }
 
         playerView.setIconVolume(volumeActive);
@@ -265,7 +265,7 @@ class Utils {
         }
     }
 
-    private static int getVolume(final Context context, final boolean max, final AudioManager audioManager) {
+    static int getVolume(final Context context, final boolean max, final AudioManager audioManager) {
         if (Build.VERSION.SDK_INT >= 30 && Build.MANUFACTURER.equalsIgnoreCase("samsung")) {
             try {
                 Method method;

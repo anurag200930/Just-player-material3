@@ -420,11 +420,11 @@ public class PlayerActivity extends Activity {
             playerView.setScale(1.f);
             if (playerView.getResizeMode() == AspectRatioFrameLayout.RESIZE_MODE_FIT) {
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                Utils.showText(playerView, getString(R.string.video_resize_crop));
+                playerView.showStatus(R.drawable.ic_aspect_ratio_24dp, getString(R.string.video_resize_crop), 1200);
             } else {
                 // Default mode
                 playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                Utils.showText(playerView, getString(R.string.video_resize_fit));
+                playerView.showStatus(R.drawable.ic_fit_screen_24dp, getString(R.string.video_resize_fit), 1200);
             }
             updatebuttonAspectRatioIcon();
             resetHideCallbacks();
@@ -443,7 +443,7 @@ public class PlayerActivity extends Activity {
             mPrefs.orientation = Utils.getNextOrientation(mPrefs.orientation);
             Utils.setOrientation(PlayerActivity.this, mPrefs.orientation);
             updateButtonRotation();
-            Utils.showText(playerView, getString(mPrefs.orientation.description), 2500);
+            playerView.showStatus(getRotationIconRes(), getString(mPrefs.orientation.description), 2500);
             resetHideCallbacks();
         });
 
@@ -931,6 +931,7 @@ public class PlayerActivity extends Activity {
                     player.setSeekParameters(SeekParameters.PREVIOUS_SYNC);
                     player.seekTo(seekTo);
                     final String message = Utils.formatMilisSign(seekTo - playerView.keySeekStart) + "\n" + Utils.formatMilis(seekTo);
+                    playerView.clearIcon();
                     playerView.setCustomErrorMessage(message);
                     return true;
                 }
@@ -953,6 +954,7 @@ public class PlayerActivity extends Activity {
                     PlayerActivity.player.setSeekParameters(SeekParameters.NEXT_SYNC);
                     player.seekTo(seekTo);
                     final String message = Utils.formatMilisSign(seekTo - playerView.keySeekStart) + "\n" + Utils.formatMilis(seekTo);
+                    playerView.clearIcon();
                     playerView.setCustomErrorMessage(message);
                     return true;
                 }
@@ -2414,7 +2416,7 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    private void updateButtonRotation() {
+    private int getRotationIconRes() {
         boolean portrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
         boolean auto = false;
         try {
@@ -2425,20 +2427,24 @@ public class PlayerActivity extends Activity {
 
         if (mPrefs.orientation == Utils.Orientation.VIDEO) {
             if (auto) {
-                buttonRotation.setImageResource(R.drawable.ic_screen_lock_rotation_24dp);
+                return R.drawable.ic_screen_lock_rotation_24dp;
             } else if (portrait) {
-                buttonRotation.setImageResource(R.drawable.ic_screen_lock_portrait_24dp);
+                return R.drawable.ic_screen_lock_portrait_24dp;
             } else {
-                buttonRotation.setImageResource(R.drawable.ic_screen_lock_landscape_24dp);
+                return R.drawable.ic_screen_lock_landscape_24dp;
             }
         } else {
             if (auto) {
-                buttonRotation.setImageResource(R.drawable.ic_screen_rotation_24dp);
+                return R.drawable.ic_screen_rotation_24dp;
             } else if (portrait) {
-                buttonRotation.setImageResource(R.drawable.ic_screen_portrait_24dp);
+                return R.drawable.ic_screen_portrait_24dp;
             } else {
-                buttonRotation.setImageResource(R.drawable.ic_screen_landscape_24dp);
+                return R.drawable.ic_screen_landscape_24dp;
             }
         }
+    }
+
+    private void updateButtonRotation() {
+        buttonRotation.setImageResource(getRotationIconRes());
     }
 }

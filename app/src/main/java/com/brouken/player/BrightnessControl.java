@@ -40,10 +40,10 @@ class BrightnessControl {
 
         if (currentBrightnessLevel == -1 && canSetAuto) {
             playerView.setIconBrightnessAuto();
-            playerView.setCustomErrorMessage("");
+            playerView.setCustomErrorMessage("Auto");
         } else {
             playerView.setIconBrightness();
-            playerView.setCustomErrorMessage(" " + currentBrightnessLevel);
+            playerView.setCustomErrorMessage(String.valueOf(currentBrightnessLevel));
         }
     }
 
