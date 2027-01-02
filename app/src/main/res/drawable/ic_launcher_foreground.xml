@@ -5,6 +5,6 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M49.723,37.897L70.864,50.103A4.500,4.500 0 0,1 70.864,57.897L49.723,70.103A4.500,4.500 0 0,1 42.973,66.206L42.973,41.794A4.500,4.500 0 0,1 49.723,37.897Z" />
+        android:fillColor="@color/launcher_icon_foreground"
+        android:pathData="M47.479,37.897L68.621,50.103A4.500,4.500 0 0,1 68.621,57.897L47.479,70.103A4.500,4.500 0 0,1 40.729,66.206L40.729,41.794A4.500,4.500 0 0,1 47.479,37.897Z" />
 </vector>
