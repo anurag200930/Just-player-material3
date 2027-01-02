@@ -448,7 +448,8 @@ public class PlayerActivity extends Activity {
         });
 
         final int titleViewPaddingHorizontal = Utils.dpToPx(16);
-        final int titleViewPaddingVertical = getResources().getDimensionPixelOffset(R.dimen.exo_styled_bottom_bar_time_padding);
+        final int titleViewPaddingTop = Utils.dpToPx(2);
+        final int titleViewPaddingBottom = Utils.dpToPx(6);
         final int colorOnSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
         final int colorPrimary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFFA8C7FA);
         final int colorPrimaryContainer = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimaryContainer, 0xFF0842A0);
@@ -459,9 +460,11 @@ public class PlayerActivity extends Activity {
         titleView.setBackgroundColor(Color.TRANSPARENT);
         titleView.setTextColor(colorOnSurface);
         titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        titleView.setIncludeFontPadding(false);
+        titleView.setShadowLayer(Utils.dpToPx(3), 0f, Utils.dpToPx(1), 0xB3000000);
         titleView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        titleView.setPadding(titleViewPaddingHorizontal, titleViewPaddingVertical, titleViewPaddingHorizontal, titleViewPaddingVertical);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        titleView.setPadding(titleViewPaddingHorizontal, titleViewPaddingTop, titleViewPaddingHorizontal, titleViewPaddingBottom);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         titleView.setVisibility(View.GONE);
         titleView.setMaxLines(1);
         titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -565,7 +568,7 @@ public class PlayerActivity extends Activity {
                     view.setPadding(0, windowInsets.getSystemWindowInsetTop(),0, windowInsets.getSystemWindowInsetBottom());
                 }
 
-                Utils.setViewParams(titleView, paddingLeft + titleViewPaddingHorizontal, titleViewPaddingVertical, paddingRight + titleViewPaddingHorizontal, titleViewPaddingVertical,
+                Utils.setViewParams(titleView, paddingLeft + titleViewPaddingHorizontal, titleViewPaddingTop, paddingRight + titleViewPaddingHorizontal, titleViewPaddingBottom,
                         marginLeft, windowInsets.getSystemWindowInsetTop(), marginRight, 0);
 
                 Utils.setViewParams(findViewById(R.id.exo_bottom_bar), paddingLeft, 0, paddingRight, bottomBarPaddingBottom,
