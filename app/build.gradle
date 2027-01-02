@@ -2,6 +2,16 @@ plugins {
     id 'com.android.application'
 }
 
+// The version follows the newest m3-vX.Y release tag. The release workflow passes the tag it is building.
+def latestTag = providers.exec {
+    commandLine 'git', 'tag', '-l', 'm3-v*', '--sort=-v:refname'
+    ignoreExitValue = true
+}.standardOutput.asText.get().readLines().find { it ==~ /m3-v\d+\.\d+/ }
+// 0.0 is only used when a checkout has no tags, such as the Android CI test build.
+def tagVersion = latestTag ? latestTag.substring(4) : "0.0"
+def tagParts = tagVersion.tokenize('.')
+def tagCode = Math.max(1, tagParts[0].toInteger() * 1000 + tagParts[1].toInteger())
+
 android {
     namespace 'com.brouken.player'
     compileSdk = 37
@@ -12,8 +22,8 @@ android {
         applicationId "com.material3.player"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 222
-        versionName "0.${versionCode}"
+        versionCode = (project.findProperty("appVersionCode") ?: tagCode).toString().toInteger()
+        versionName = project.findProperty("appVersionName") ?: tagVersion
         if (abiFilter) {
             def abiCodeMap = ["x86": 1, "x86_64": 2, "armeabi-v7a": 3, "arm64-v8a": 4]
             versionCode = versionCode * 10 + abiCodeMap[abiFilter]
